@@ -1,5 +1,7 @@
 # Telehealth Compounding-Pharmacy Webhook & Reconciliation Schemas
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25538554.svg)](https://doi.org/10.5281/zenodo.25538554)
+
 Generic, sanitized JSON Schemas and an OpenAPI 3.1 contract modeling direct-to-patient telehealth integrations with compounding-pharmacy order APIs. This repository is the open-source companion artifact to *"Integrating a Direct-to-Patient Telehealth Platform with Compounding-Pharmacy Order APIs: An Experience Report on Prescription Payloads, Webhooks and Reconciliation"* (DOI: [10.2139/ssrn.7824818](https://doi.org/10.2139/ssrn.7824818)).
 
 > **Disclaimer:** All schemas are partner-agnostic architectural templates and contain no proprietary vendor identifiers, credentials, or patient data.

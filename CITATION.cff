@@ -4,6 +4,14 @@ title: "Telehealth Compounding-Pharmacy Webhook and Reconciliation Schemas"
 type: software
 version: "1.0.0"
 license: MIT
+doi: "10.5281/zenodo.25538554"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25538554"
+    description: "Zenodo archive of version 1.0.1"
+  - type: doi
+    value: "10.5281/zenodo.25538553"
+    description: "Zenodo concept DOI (all versions)"
 authors:
   - family-names: Khrypchenko
     given-names: Ihor
