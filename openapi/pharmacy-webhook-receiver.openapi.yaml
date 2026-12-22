@@ -1,0 +1,110 @@
+openapi: 3.1.0
+info:
+  title: Telehealth Pharmacy Webhook Receiver API
+  version: 1.0.0
+  description: >
+    Generic OpenAPI specification for an authenticated pharmacy webhook receiver
+    that persists raw events before asynchronous processing and status projection
+    (Companion to DOI: 10.2139/ssrn.7824818).
+  license:
+    name: MIT
+servers:
+  - url: https://api.example.org/v1
+    description: Production TLS endpoint
+security:
+  - httpBasicAuth: []
+  - webhookSignature: []
+paths:
+  /partners/{partnerId}/webhooks/prescriptions:
+    post:
+      operationId: receivePharmacyWebhook
+      summary: Receive and persist a pharmacy order/tracking webhook event
+      description: >
+        Authenticates the request, persists the unmodified payload to the raw event store,
+        and returns 202 Accepted immediately so processing, deduplication, and order-status
+        projection execute asynchronously.
+      parameters:
+        - name: partnerId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Webhook-Id
+          in: header
+          required: false
+          description: Unique message identifier when supported by the partner for idempotent deduplication.
+          schema:
+            type: string
+        - name: X-Webhook-Timestamp
+          in: header
+          required: false
+          description: Unix or ISO-8601 timestamp for replay protection when signed webhooks are supported.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - partner_ack_id
+                - event_type
+              properties:
+                partner_ack_id:
+                  type: string
+                  description: Partner acknowledgement identifier correlated to the internal prescription.
+                event_type:
+                  type: string
+                  enum:
+                    - prescription.acknowledged
+                    - prescription.in_review
+                    - prescription.clarification_requested
+                    - prescription.dispensed
+                    - shipment.tracking_updated
+                    - shipment.delivered
+                    - prescription.rejected
+                    - prescription.cancelled
+                occurred_at:
+                  type: string
+                  format: date-time
+                tracking:
+                  type: object
+                  properties:
+                    carrier:
+                      type: string
+                    tracking_number:
+                      type: string
+                details:
+                  type: object
+                  additionalProperties: true
+      responses:
+        "202":
+          description: Raw webhook event persisted and queued for asynchronous processing.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [event_id, status]
+                properties:
+                  event_id:
+                    type: string
+                    format: uuid
+                  status:
+                    type: string
+                    enum: [accepted, duplicate_ignored]
+        "400":
+          description: Malformed JSON or missing correlation identifier.
+        "401":
+          description: Missing or invalid webhook credentials or signature.
+components:
+  securitySchemes:
+    httpBasicAuth:
+      type: http
+      scheme: basic
+      description: HTTP Basic credentials over TLS (common baseline for partner-configured webhooks).
+    webhookSignature:
+      type: apiKey
+      in: header
+      name: X-Webhook-Signature
+      description: Preferred HMAC signature header when supported by the pharmacy partner.

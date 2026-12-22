@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/canonical-prescription.schema.json",
+  "title": "Canonical Telehealth Prescription Model",
+  "description": "Partner-independent prescription model (one item per submission payload) inspired by FHIR MedicationRequest and NCPDP SCRIPT concepts (Sections 5.2-5.3, DOI: 10.2139/ssrn.7824818).",
+  "type": "object",
+  "required": [
+    "internal_prescription_id",
+    "patient_order_id",
+    "idempotency_key",
+    "item_role",
+    "patient",
+    "prescriber",
+    "medication",
+    "dosing_sig",
+    "quantity",
+    "refills",
+    "allergy_status",
+    "rendered_document",
+    "adapter_metadata"
+  ],
+  "properties": {
+    "internal_prescription_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "patient_order_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Parent patient-facing order grouping medication and ancillary supply prescriptions."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Stable key derived from internal_prescription_id used by the transactional outbox worker."
+    },
+    "item_role": {
+      "type": "string",
+      "enum": [
+        "primary_medication",
+        "ancillary_supply"
+      ],
+      "description": "Reflects partner requirement that ancillary kits are submitted as separate prescriptions."
+    },
+    "patient": {
+      "type": "object",
+      "required": [
+        "patient_id",
+        "shipping_address"
+      ],
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "shipping_address": {
+          "type": "object",
+          "required": [
+            "line1",
+            "city",
+            "state",
+            "postal_code",
+            "country"
+          ],
+          "properties": {
+            "line1": {
+              "type": "string"
+            },
+            "line2": {
+              "type": "string"
+            },
+            "city": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "postal_code": {
+              "type": "string"
+            },
+            "country": {
+              "type": "string",
+              "default": "US"
+            }
+          }
+        }
+      }
+    },
+    "prescriber": {
+      "type": "object",
+      "required": [
+        "prescriber_id",
+        "npi",
+        "license_state"
+      ],
+      "properties": {
+        "prescriber_id": {
+          "type": "string"
+        },
+        "npi": {
+          "type": "string",
+          "pattern": "^[0-9]{10}$"
+        },
+        "license_state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 2
+        }
+      }
+    },
+    "medication": {
+      "type": "object",
+      "required": [
+        "canonical_sku",
+        "name",
+        "strength",
+        "dosage_form",
+        "partner_catalogue_item_id"
+      ],
+      "properties": {
+        "canonical_sku": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "strength": {
+          "type": "string"
+        },
+        "dosage_form": {
+          "type": "string"
+        },
+        "partner_catalogue_item_id": {
+          "type": "string",
+          "description": "Validated against versioned partner catalogue mapping table."
+        }
+      }
+    },
+    "dosing_sig": {
+      "type": "object",
+      "required": [
+        "structured",
+        "rendered_text"
+      ],
+      "properties": {
+        "structured": {
+          "type": "object",
+          "required": [
+            "dose_amount",
+            "dose_unit",
+            "route",
+            "frequency"
+          ],
+          "properties": {
+            "dose_amount": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "dose_unit": {
+              "type": "string"
+            },
+            "route": {
+              "type": "string"
+            },
+            "frequency": {
+              "type": "string"
+            },
+            "titration_period_label": {
+              "type": "string",
+              "description": "Explicit time designation for titrated schedules to prevent pharmacist clarification queries."
+            }
+          }
+        },
+        "rendered_text": {
+          "type": "string",
+          "description": "Deterministically generated from structured sig so document and JSON payload match."
+        }
+      }
+    },
+    "quantity": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "refills": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "allergy_status": {
+      "type": "object",
+      "required": [
+        "code"
+      ],
+      "description": "Explicitly distinguishes no known drug allergies (NKDA) from known allergies or missing information.",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "NKDA",
+            "KNOWN_ALLERGIES",
+            "UNKNOWN"
+          ]
+        },
+        "allergens": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "clinical_notes": {
+      "type": "string"
+    },
+    "rendered_document": {
+      "type": "object",
+      "required": [
+        "format",
+        "sha256",
+        "storage_uri"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "application/pdf"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "storage_uri": {
+          "type": "string"
+        }
+      }
+    },
+    "adapter_metadata": {
+      "type": "object",
+      "required": [
+        "partner_id",
+        "partner_api_version",
+        "catalogue_mapping_version"
+      ],
+      "properties": {
+        "partner_id": {
+          "type": "string"
+        },
+        "partner_api_version": {
+          "type": "string"
+        },
+        "catalogue_mapping_version": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

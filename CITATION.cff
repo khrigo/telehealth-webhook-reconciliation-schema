@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use these schemas or webhook reconciliation patterns in a telehealth integration or study, please cite the accompanying experience report."
+title: "Telehealth Compounding-Pharmacy Webhook and Reconciliation Schemas"
+type: software
+version: "1.0.0"
+license: MIT
+authors:
+  - family-names: Khrypchenko
+    given-names: Ihor
+    orcid: "https://orcid.org/0009-0007-4064-1434"
+keywords:
+  - telehealth
+  - pharmacy API
+  - webhooks
+  - reconciliation
+  - transactional outbox
+  - OpenAPI
+preferred-citation:
+  type: article
+  title: "Integrating a Direct-to-Patient Telehealth Platform with Compounding-Pharmacy Order APIs: An Experience Report on Prescription Payloads, Webhooks and Reconciliation"
+  authors:
+    - family-names: Khrypchenko
+      given-names: Ihor
+      orcid: "https://orcid.org/0009-0007-4064-1434"
+  year: 2026
+  doi: "10.2139/ssrn.7824818"
+  url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7824818"
+  journal: "SSRN Electronic Journal"

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/reconciliation-job-config.schema.json",
+  "title": "Pharmacy Webhook Reconciliation & Anomaly Detection Configuration",
+  "description": "Expectation windows, trailing-baseline volume anomaly checks, and status-polling fallback settings for compounding-pharmacy integrations (Section 6, DOI: 10.2139/ssrn.7824818).",
+  "type": "object",
+  "required": [
+    "partner_id",
+    "schedule_cron",
+    "expectations",
+    "volume_anomaly_check",
+    "polling_fallback"
+  ],
+  "properties": {
+    "partner_id": {
+      "type": "string"
+    },
+    "schedule_cron": {
+      "type": "string",
+      "description": "Cron expression for the scheduled reconciliation job."
+    },
+    "expectations": {
+      "type": "object",
+      "required": [
+        "acknowledgement_sla_minutes",
+        "tracking_after_dispense_sla_hours"
+      ],
+      "properties": {
+        "acknowledgement_sla_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Expected window for initial prescription acknowledgement after outbox delivery."
+        },
+        "dispense_sla_hours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tracking_after_dispense_sla_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Expected window for shipment tracking webhook after dispensing."
+        }
+      }
+    },
+    "volume_anomaly_check": {
+      "type": "object",
+      "required": [
+        "trailing_baseline_days",
+        "drop_threshold_ratio",
+        "alert_channel"
+      ],
+      "properties": {
+        "trailing_baseline_days": {
+          "type": "integer",
+          "minimum": 7,
+          "description": "Lookback window for comparing daily tracking webhook volume."
+        },
+        "drop_threshold_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "Fraction below trailing daily baseline that triggers a silent-webhook-drop alert."
+        },
+        "alert_channel": {
+          "type": "string"
+        }
+      }
+    },
+    "polling_fallback": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "max_batch_size",
+        "timeout_ms",
+        "circuit_breaker"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "When true, polls the partner status endpoint for overdue prescriptions as a safety net."
+        },
+        "status_endpoint_template": {
+          "type": "string"
+        },
+        "max_batch_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 100
+        },
+        "circuit_breaker": {
+          "type": "object",
+          "required": [
+            "failure_threshold",
+            "open_duration_seconds"
+          ],
+          "properties": {
+            "failure_threshold": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "open_duration_seconds": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

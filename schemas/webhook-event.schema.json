@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/pharmacy-webhook-event.schema.json",
+  "title": "Raw Pharmacy Webhook Event Store Record",
+  "description": "Envelope persisted unchanged upon webhook receipt for idempotent processing, replay after bug fixes, and auditability (Section 5.3, DOI: 10.2139/ssrn.7824818).",
+  "type": "object",
+  "required": [
+    "event_id",
+    "received_at",
+    "partner_id",
+    "partner_ack_id",
+    "event_type",
+    "raw_payload",
+    "processing_state"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "partner_message_id": {
+      "type": "string",
+      "description": "Partner-supplied unique message ID when available, used for deduplication."
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "partner_event_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "partner_id": {
+      "type": "string"
+    },
+    "partner_ack_id": {
+      "type": "string",
+      "description": "Acknowledgement identifier correlating the event to an internal prescription."
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "prescription.acknowledged",
+        "prescription.in_review",
+        "prescription.clarification_requested",
+        "prescription.dispensed",
+        "shipment.tracking_updated",
+        "shipment.delivered",
+        "prescription.rejected",
+        "prescription.cancelled"
+      ]
+    },
+    "tracking": {
+      "type": "object",
+      "properties": {
+        "carrier": {
+          "type": "string"
+        },
+        "tracking_number": {
+          "type": "string"
+        },
+        "shipped_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "raw_payload": {
+      "type": "object",
+      "description": "Unmodified partner JSON payload persisted prior to asynchronous processing."
+    },
+    "processing_state": {
+      "type": "string",
+      "enum": [
+        "received",
+        "processed",
+        "duplicate_ignored",
+        "failed_retryable",
+        "dead_lettered"
+      ]
+    }
+  },
+  "additionalProperties": false
+}
